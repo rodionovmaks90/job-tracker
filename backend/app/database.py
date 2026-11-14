@@ -17,7 +17,7 @@ class Base(DeclarativeBase):
     pass
 
 
-def det_db() -> Iterator[Session]:
+def get_db() -> Iterator[Session]:
     with SessionLocal() as session:
         yield session
 
