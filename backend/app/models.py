@@ -34,7 +34,7 @@ class DailyEntry(Base):
     __table_args__ = (
         UniqueConstraint("task_id", "entry_date", name="uq_task_date"),
         CheckConstraint(
-            "planned_minutes >= 0 AND planned_minutes % 30 = 0",
+            "planned_minutes >= 0 AND MOD(planned_minutes, 30) = 0",
             name="ck_planned_minutes_30"
         )
     )
