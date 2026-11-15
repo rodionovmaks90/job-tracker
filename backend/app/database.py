@@ -17,6 +17,7 @@ class Base(DeclarativeBase):
     pass
 
 
+# TODO: Consider switching to AsyncSession for better performance with async
 def get_db() -> Iterator[Session]:
     with SessionLocal() as session:
         yield session

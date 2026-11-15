@@ -26,7 +26,7 @@ def get_history(
             func.sum(case((DailyEntry.completed, 1), else_=0)).label("completed_count"),
             func.count().label("total_count"),
         )
-        .where(DailyEntry.entry_date >= since, DailyEntry.entry_date <= date.today())
+        .where(DailyEntry.entry_date >= since, DailyEntry.entry_date < date.today())
         .group_by(DailyEntry.entry_date)
         .order_by(DailyEntry.entry_date.desc())
     ).all()
