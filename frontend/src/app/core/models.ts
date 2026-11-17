@@ -1,7 +1,7 @@
 export interface Entry {
-  task_id: number;
+  taskId: number;
   title: string;
-  planned_minutes: number;
+  plannedMinutes: number;
   completed: boolean;
   notes: string;
 }
@@ -12,14 +12,14 @@ export interface Day {
 }
 
 export interface EntryUpdate {
-  planned_minutes?: number;
+  plannedMinutes?: number;
   completed?: boolean;
   notes?: string;
 }
 
 export interface HistoryDay {
   date: string;
-  total_minutes: number;
-  completed_count: number;
-  total_count: number;
+  totalMinutes: number;
+  completedCount: number;
+  totalCount: number;
 }
