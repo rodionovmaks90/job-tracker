@@ -1,10 +1,7 @@
-// import { Component, signal } from '@angular/core';
-// import { RouterOutlet } from '@angular/router';
-
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
-import { BoardApiService } from './core/board-api.service';
+import { BoardStore } from './core/board.store';
 import { toIsoDate } from './core/date';
 
 // @Component({
@@ -19,10 +16,13 @@ import { toIsoDate } from './core/date';
 
 @Component({
   selector: 'app-root',
-  imports: [AsyncPipe, JsonPipe],
-  template: `<pre>{{ day$ | async | json }}</pre>`,
+  imports: [AsyncPipe],
+  templateUrl: './app.html',
 })
 export class App {
-  private readonly api = inject(BoardApiService);
-  readonly day$ = this.api.getDay(toIsoDate());
+  readonly store = inject(BoardStore);
+
+  constructor() {
+    this.store.loadDay(toIsoDate());
+  }
 }
