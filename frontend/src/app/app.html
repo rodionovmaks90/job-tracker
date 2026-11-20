@@ -38,3 +38,7 @@
     </button>
   </div>
 }
+
+@for (e of store.entries(); track e.taskId) {
+  <app-task-card [entry]="e" (changed)="store.updateEntry(e.taskId, $event)" />
+}

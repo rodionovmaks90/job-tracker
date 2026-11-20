@@ -1,0 +1,22 @@
+<article class="card" [class.done]="entry().completed">
+  <header>
+    <input
+      type="checkbox"
+      [checked]="entry().completed"
+      (change)="onCompletedChange($event)"
+      [attr.aria-label]="'Mark ' + entry().title + ' as done'"
+    />
+    <h3>{{ entry().title }}</h3>
+  </header>
+
+  <label class="time">
+    Time
+    <select (change)="onMinutesChange($event)" [attr.aria-label]="'Time for ' + entry().title">
+      @for (opt of timeOptions; track opt.value) {
+        <option [value]="opt.value" [selected]="opt.value === entry().plannedMinutes">
+          {{ opt.label }}
+        </option>
+      }
+    </select>
+  </label>
+</article>

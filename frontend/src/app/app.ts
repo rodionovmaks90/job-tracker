@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 
 import { BoardStore } from './core/board.store';
 import { toIsoDate } from './core/date';
+import { TaskCard } from './board/task-card/task-card';
 
 // @Component({
 //   imports: [RouterOutlet],
@@ -16,7 +17,7 @@ import { toIsoDate } from './core/date';
 
 @Component({
   selector: 'app-root',
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, TaskCard],
   templateUrl: './app.html',
 })
 export class App {
