@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   BehaviorSubject,
   EMPTY,
@@ -32,9 +32,10 @@ const initialState: BoardState = {
 export class BoardStore {
   private readonly api = inject(BoardApiService);
 
-  private readonly state$ = new BehaviorSubject<BoardState>(initialState);
   private readonly loadRequests$ = new Subject<string>();
 
+  // Version 1 using BehaviorSubject to hold and update the state
+  private readonly state$ = new BehaviorSubject<BoardState>(initialState);
   readonly entries$ = this.state$.pipe(
     map((state) => state.entries),
     distinctUntilChanged(),
@@ -63,6 +64,21 @@ export class BoardStore {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
+  // Version 2 using signals to hold and update the state
+  private readonly state = signal<BoardState>(initialState);
+  readonly entries = computed(() => this.state().entries);
+  readonly loading = computed(() => this.state().loading);
+  readonly error = computed(() => this.state().error);
+
+  readonly progress = computed(() => {
+    const entries = this.entries();
+    return {
+      done: entries.filter((e) => e.completed).length,
+      total: entries.length,
+      plannedMinutes: entries.reduce((sum, e) => sum + e.plannedMinutes, 0),
+    };
+  });
+
   constructor() {
     this.loadRequests$
       .pipe(
@@ -87,7 +103,11 @@ export class BoardStore {
   }
 
   updateEntry(taskId: number, changes: EntryUpdate): void {
-    const { date, entries } = this.state$.value;
+    // Version 1 using BehaviorSubject
+    // const { date, entries } = this.state$.value;
+
+    // Version 2 using signals
+    const { date, entries } = this.state();
     const previous = entries.find((e) => e.taskId === taskId);
     if (!previous) return;
 
@@ -104,12 +124,25 @@ export class BoardStore {
   }
 
   // ---- Private helpers ----
+  // Version 1 using BehaviorSubject
+  // private patch(partial: Partial<BoardState>): void {
+  //   this.state$.next({ ...this.state$.value, ...partial });
+  // }
+
+  // Version 2 using signals
   private patch(partial: Partial<BoardState>): void {
-    this.state$.next({ ...this.state$.value, ...partial });
+    this.state.update((s) => ({ ...s, ...partial }));
   }
 
   private replaceEntry(entry: Entry): void {
-    const entries = this.state$.value.entries.map((e) =>
+    // Version 1 using BehaviorSubject
+    // const entries = this.state$.value.entries.map((e) =>
+    //   e.taskId === entry.taskId ? entry : e,
+    // );
+    // this.patch({ entries });
+
+    // Version 2 using signals
+    const entries = this.state().entries.map((e) =>
       e.taskId === entry.taskId ? entry : e,
     );
     this.patch({ entries });
