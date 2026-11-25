@@ -5,7 +5,9 @@ import {
   Subject,
   catchError,
   distinctUntilChanged,
+  groupBy,
   map,
+  mergeMap,
   shareReplay,
   switchMap,
   tap,
@@ -64,6 +66,8 @@ export class BoardStore {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
+  private readonly notesSaves$ = new Subject<{ date: string; taskId: number; notes: string }>();
+
   // Version 2 using signals to hold and update the state
   private readonly state = signal<BoardState>(initialState);
   readonly entries = computed(() => this.state().entries);
@@ -95,6 +99,24 @@ export class BoardStore {
       .subscribe((day) => {
         this.patch({ date: day.date, entries: day.entries, loading: false, error: null });
       });
+
+    this.notesSaves$
+    .pipe(
+      groupBy((save) => save.taskId),
+      mergeMap((lane$) =>
+        lane$.pipe(
+          switchMap((save) =>
+            this.api.updateEntry(save.date, save.taskId, { notes: save.notes }).pipe(
+              catchError(() => {
+                this.patch({ error: 'Could not save your notes. '});
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      )
+    )
+    .subscribe();
   }
 
   // ---- Public actions ----
@@ -121,6 +143,15 @@ export class BoardStore {
         this.patch({ error: 'Could not save your change.' });
       },
     });
+  }
+
+  saveNotes(taskId: number, notes: string): void {
+    const { date, entries } = this.state();
+    const previous = entries.find((e) => e.taskId === taskId);
+    if (!previous) return;
+
+    this.replaceEntry({ ...previous, notes });
+    this.notesSaves$.next({ date, taskId, notes });
   }
 
   // ---- Private helpers ----

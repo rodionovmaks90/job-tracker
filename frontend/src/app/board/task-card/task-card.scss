@@ -28,3 +28,18 @@ h3 {
   gap: 8px;
   margin-top: 8px;
 }
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+
+  textarea {
+    resize: vertical;
+    font: inherit;
+    padding: 8px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+  }
+}

@@ -25,9 +25,9 @@
   <p>Loading...</p>
 }
 @let p = store.progress();
-<h3>{{ p.done }} / {{ p.total }} done · {{ p.plannedMinutes / 60 }} h planned</h3>
+<h3>{{ p.done }} / {{ p.total }} done · {{ p.plannedMinutes / 60 }} hours of time spent</h3>
 
-@for (e of store.entries(); track e.taskId) {
+<!-- @for (e of store.entries(); track e.taskId) {
   <div>
     {{ e.title }}: {{ e.plannedMinutes }} min
     <button (click)="store.updateEntry(e.taskId, { plannedMinutes: e.plannedMinutes + 30 })">
@@ -37,8 +37,12 @@
       {{ e.completed ? '✔' : '○' }}
     </button>
   </div>
-}
+} -->
 
 @for (e of store.entries(); track e.taskId) {
-  <app-task-card [entry]="e" (changed)="store.updateEntry(e.taskId, $event)" />
+  <app-task-card
+    [entry]="e"
+    (changed)="store.updateEntry(e.taskId, $event)"
+    (notesChanged)="store.saveNotes(e.taskId, $event)"
+  />
 }
