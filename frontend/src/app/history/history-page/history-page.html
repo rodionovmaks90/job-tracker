@@ -1,2 +1,53 @@
-<h1>History</h1>
-<p>Coming in Step 8.</p>
+<header class="page-header">
+  <h1>History</h1>
+  <label class="range">
+    Show
+    <select (change)="onRangeChange($event)" aria-label="Number of days to show">
+      @for (n of rangeOptions; track n) {
+        <option [value]="n" [selected]="n === range()">Last {{ n }} days</option>
+      }
+    </select>
+  </label>
+</header>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="status">Loading history…</p>
+  }
+  @case ('error') {
+    <div class="error" role="alert">
+      <span>Could not load history.</span>
+      <button type="button" (click)="retry()">Retry</button>
+    </div>
+  }
+  @case ('success') {
+    @if (rows().length === 0) {
+      <p class="status">No past days yet. Your finished days will show up here.</p>
+    } @else {
+      @let s = summary();
+      <p class="summary">
+        <strong>{{ s.activeDays }}</strong> active days ·
+        <strong>{{ s.timeLabel }}</strong> planned ·
+        <strong>{{ s.percent }}%</strong> of tasks done
+      </p>
+
+      <ul class="days">
+        @for (d of rows(); track d.date) {
+          <li class="day">
+            <div class="day-top">
+              <span class="day-date">{{ d.date | date: 'EEE, MMM d' }}</span>
+              <span class="day-stats">
+                {{ d.completedCount }} / {{ d.totalCount }} done · {{ d.timeLabel }}
+              </span>
+            </div>
+            <div class="bar" role="progressbar" [attr.aria-valuenow]="d.percent"
+                 aria-valuemin="0" aria-valuemax="100"
+                 [attr.aria-label]="'Completion for ' + d.date">
+              <div class="fill" [style.width.%]="d.percent"></div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+}
