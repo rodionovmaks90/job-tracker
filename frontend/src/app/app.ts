@@ -1,29 +1,10 @@
-import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-
-import { BoardStore } from './core/board.store';
-import { toIsoDate } from './core/date';
-import { TaskCard } from './board/task-card/task-card';
-
-// @Component({
-//   imports: [RouterOutlet],
-//   selector: 'app-root',
-//   styleUrl: './app.scss',
-//   templateUrl: './app.html',
-// })
-// export class App {
-//   protected readonly title = signal('frontend');
-// }
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [AsyncPipe, TaskCard],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
-export class App {
-  readonly store = inject(BoardStore);
-
-  constructor() {
-    this.store.loadDay(toIsoDate());
-  }
-}
+export class App {}

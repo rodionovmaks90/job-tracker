@@ -1,48 +1,11 @@
-<!-- Version 1 using observables -->
-<!-- @if (store.error$ | async; as error) {
-  <p style="color: red">{{ error }}</p>
-}
-@if (store.progress$ | async; as p) {
-  <h3>{{ p.done }} / {{ p.total }} done · {{ p.plannedMinutes / 60 }} h planned</h3>
-}
-@for (e of (store.entries$ | async) ?? []; track e.taskId) {
-  <div>
-    {{ e.title }}: {{ e.plannedMinutes }} min
-    <button (click)="store.updateEntry(e.taskId, { plannedMinutes: e.plannedMinutes + 30 })">
-      +30
-    </button>
-    <button (click)="store.updateEntry(e.taskId, { completed: !e.completed })">
-      {{ e.completed ? '✔' : '○' }}
-    </button>
-  </div>
-} -->
+<nav class="nav">
+  <span class="brand">Job Tracker</span>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    Today
+  </a>
+  <a routerLink="/history" routerLinkActive="active">History</a>
+</nav>
 
-<!-- Version 2 using signals -->
-@if (store.error(); as error) {
-  <p style="color: red">{{ error }}</p>
-}
-@if (store.loading()) {
-  <p>Loading...</p>
-}
-@let p = store.progress();
-<h3>{{ p.done }} / {{ p.total }} done · {{ p.plannedMinutes / 60 }} hours of time spent</h3>
-
-<!-- @for (e of store.entries(); track e.taskId) {
-  <div>
-    {{ e.title }}: {{ e.plannedMinutes }} min
-    <button (click)="store.updateEntry(e.taskId, { plannedMinutes: e.plannedMinutes + 30 })">
-      +30
-    </button>
-    <button (click)="store.updateEntry(e.taskId, { completed: !e.completed })">
-      {{ e.completed ? '✔' : '○' }}
-    </button>
-  </div>
-} -->
-
-@for (e of store.entries(); track e.taskId) {
-  <app-task-card
-    [entry]="e"
-    (changed)="store.updateEntry(e.taskId, $event)"
-    (notesChanged)="store.saveNotes(e.taskId, $event)"
-  />
-}
+<main class="container">
+  <router-outlet />
+</main>

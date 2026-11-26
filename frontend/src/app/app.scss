@@ -1,0 +1,30 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #d0d7de;
+
+  .brand {
+    font-weight: 700;
+    margin-right: auto;
+  }
+
+  a {
+    text-decoration: none;
+    color: #57606a;
+    padding-bottom: 2px;
+
+    &.active {
+      color: #0969da;
+      border-bottom: 2px solid #0969da;
+    }
+  }
+}
+
+.container {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}

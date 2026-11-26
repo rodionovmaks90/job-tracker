@@ -70,6 +70,7 @@ export class BoardStore {
 
   // Version 2 using signals to hold and update the state
   private readonly state = signal<BoardState>(initialState);
+  readonly date = computed(() => this.state().date);
   readonly entries = computed(() => this.state().entries);
   readonly loading = computed(() => this.state().loading);
   readonly error = computed(() => this.state().error);
@@ -152,6 +153,10 @@ export class BoardStore {
 
     this.replaceEntry({ ...previous, notes });
     this.notesSaves$.next({ date, taskId, notes });
+  }
+
+  dismissError(): void {
+    this.patch({ error: null });
   }
 
   // ---- Private helpers ----

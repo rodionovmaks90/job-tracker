@@ -1,0 +1,41 @@
+<header class="page-header">
+  <div>
+    <h1>Today</h1>
+    <p class="date">{{ store.date() | date: 'fullDate' }}</p>
+  </div>
+
+  @let p = store.progress();
+  <div class="summary" aria-live="polite">
+    <strong>{{ p.done }} / {{ p.total }}</strong> done · {{ plannedLabel() }} planned
+    <div
+      class="bar"
+      role="progressbar"
+      [attr.aria-valuenow]="percentDone()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="fill" [style.width.%]="percentDone()"></div>
+    </div>
+  </div>
+</header>
+
+@if (store.error(); as error) {
+  <div class="error" role="alert">
+    <span>{{ error }}</span>
+    <button type="button" (click)="store.dismissError()">Dismiss</button>
+  </div>
+}
+
+@if (store.loading() && store.entries().length === 0) {
+  <p class="status">Loading your board...</p>
+} @else if (store.entries().length === 0 && !store.error()) {
+  <p class="status">No active tasks yet.</p>
+}
+
+@for (e of store.entries(); track e.taskId) {
+  <app-task-card
+    [entry]="e"
+    (changed)="onEntryChanged(e.taskId, $event)"
+    (notesChanged)="onNotesChanged(e.taskId, $event)"
+  />
+}
