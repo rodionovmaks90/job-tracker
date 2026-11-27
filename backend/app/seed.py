@@ -15,11 +15,12 @@ DEFAULT_TASKS = [
 
 def seed() -> None:
     with SessionLocal() as session:
-        existing = set (session.scalars(select(Task.title)))
-        new_tasks = [Task(title=title) for title in DEFAULT_TASKS if title not in existing]
-        session.add_all(new_tasks)
+        if session.scalar(select(Task.id).limit(1)) is not None:
+            print("Task already exist, skipping seed.")
+            return
+        session.add_all(Task(title=t) for t in DEFAULT_TASKS)
         session.commit()
-        print(f"Seeded {len(new_tasks)} task(s) into the database.")
+        print(f"Inserted {len(DEFAULT_TASKS)} task(s).")
 
 
 if __name__ == "__main__":
