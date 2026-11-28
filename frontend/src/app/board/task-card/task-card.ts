@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
 import { Entry, EntryUpdate } from '../../core/models';
 import { TIME_OPTIONS } from '../../core/time';
@@ -17,6 +17,8 @@ export class TaskCard {
   readonly entry = input.required<Entry>();
   readonly changed = output<EntryUpdate>();
   readonly notesChanged = output<string>();
+  readonly deleted = output<void>();
+  protected readonly confirming = signal(false);
 
   readonly timeOptions = TIME_OPTIONS;
   readonly notesControl = new FormControl('', { nonNullable: true });
@@ -39,5 +41,10 @@ export class TaskCard {
   onCompletedChange(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.changed.emit({ completed: checked });
+  }
+
+  confirmDelete(): void {
+    this.confirming.set(false);
+    this.deleted.emit();
   }
 }

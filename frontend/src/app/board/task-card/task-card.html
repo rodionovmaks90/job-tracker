@@ -28,4 +28,21 @@
       [formControl]="notesControl"
     ></textarea>
   </label>
+
+  <footer class="actions">
+    @if (confirming()) {
+      <span class="confirm-text">Delete this task?</span>
+      <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+      <button type="button" class="btn" (click)="confirming.set(false)">Cancel</button>
+    } @else {
+      <button
+        type="button"
+        class="btn btn-ghost-danger"
+        (click)="confirming.set(true)"
+        [attr.aria-label]="'Delete ' + entry().title"
+      >
+        Delete
+      </button>
+    }
+  </footer>
 </article>
