@@ -2,12 +2,14 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   BehaviorSubject,
   EMPTY,
+  Observable,
   Subject,
   catchError,
   distinctUntilChanged,
   groupBy,
   map,
   mergeMap,
+  of,
   shareReplay,
   switchMap,
   tap,
@@ -155,6 +157,39 @@ export class BoardStore {
     this.notesSaves$.next({ date, taskId, notes });
   }
 
+  addTask(title: string): Observable<boolean> {
+    return this.api.createTask(title).pipe(
+      tap(() => {
+        const date = this.state().date;
+        if (date) this.loadDay(date);
+      }),
+      map(() => true),
+      catchError(() => {
+        this.patch({ error: 'Could not add the task.' });
+        return of(false);
+      }),
+    );
+  }
+
+  deleteTask(taskId: number): void {
+    const entries = this.state().entries;
+    const index = entries.findIndex((e) => e.taskId === taskId);
+    if (index === -1) return;
+    const removed = entries[index];
+
+    // Optimistic: remove the card immediately.
+    this.patch({ entries: entries.filter((e) => e.taskId !== taskId) });
+
+    this.api.deleteTask(taskId).subscribe({
+      error: () => {
+        // Roll back: put the card back where it was.
+        const restored = [...this.state().entries];
+        restored.splice(Math.min(index, restored.length), 0, removed);
+        this.patch({ entries: restored, error: 'Could not delete the task.' });
+      },
+    });
+  }
+
   dismissError(): void {
     this.patch({ error: null });
   }
@@ -183,5 +218,4 @@ export class BoardStore {
     );
     this.patch({ entries });
   }
-
 }

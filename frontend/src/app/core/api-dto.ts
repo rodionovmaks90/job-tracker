@@ -17,10 +17,16 @@ export interface EntryUpdateDto {
   notes?: string;
 }
 
+export interface TaskDto {
+  id: number;
+  title: string;
+}
+
 export interface HistoryDayDto {
   date: string;
   total_minutes: number;
   completed_count: number;
   total_count: number;
+  entries: EntryDto[];
 }
 

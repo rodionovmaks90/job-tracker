@@ -32,10 +32,13 @@
   <p class="status">No active tasks yet.</p>
 }
 
+<button type="button" (click)="store.addTask('Test task').subscribe()">Add test task</button>
+
 @for (e of store.entries(); track e.taskId) {
   <app-task-card
     [entry]="e"
     (changed)="onEntryChanged(e.taskId, $event)"
     (notesChanged)="onNotesChanged(e.taskId, $event)"
   />
+  <button type="button" (click)="store.deleteTask(e.taskId)">Delete {{ e.title }}</button>
 }

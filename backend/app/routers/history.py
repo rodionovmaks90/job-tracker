@@ -2,41 +2,43 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import case, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
-from app.models import DailyEntry
-from app.schemas import HistoryDay
+from app.models import DailyEntry, Task
+from app.schemas import EntryOut, HistoryDay
+from app.routers.days import _to_entry_out
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 
 
 @router.get("", response_model=list[HistoryDay])
 def get_history(
+    before: date,
     days: int = Query(default=14, ge=1, le=365),
     db: Session = Depends(get_db),
 ) -> list[HistoryDay]:
-    """Get a history of days with their total planned minutes and completed counts."""
-    since = date.today() - timedelta(days=days)
+    since = before - timedelta(days=days)
 
-    rows = db.execute(
-        select(
-            DailyEntry.entry_date,
-            func.sum(DailyEntry.planned_minutes).label("total_minutes"),
-            func.sum(case((DailyEntry.completed, 1), else_=0)).label("completed_count"),
-            func.count().label("total_count"),
-        )
-        .where(DailyEntry.entry_date >= since, DailyEntry.entry_date < date.today())
-        .group_by(DailyEntry.entry_date)
-        .order_by(DailyEntry.entry_date.desc())
+    entries = db.scalars(
+        select(DailyEntry)
+        .join(Task)
+        .options(selectinload(DailyEntry.task))
+        .where(DailyEntry.entry_date >= since, DailyEntry.entry_date < before)
+        .order_by(DailyEntry.entry_date.desc(), Task.id)
     ).all()
+
+    by_day: dict[date, list[EntryOut]] = {}
+    for entry in entries:
+        by_day.setdefault(entry.entry_date, []).append(_to_entry_out(entry))
 
     return [
         HistoryDay(
-            date=r[0],
-            total_minutes=int(r[1]),
-            completed_count=int(r[2]),
-            total_count=r[3],
+            date=day,
+            total_minutes=sum(e.planned_minutes for e in items),
+            completed_count=sum(1 for e in items if e.completed),
+            total_count=len(items),
+            entries=items,
         )
-        for r in rows
+        for day, items in by_day.items()
     ]

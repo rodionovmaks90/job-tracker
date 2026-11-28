@@ -1,5 +1,5 @@
-import { DayDto, EntryDto, EntryUpdateDto, HistoryDayDto } from './api-dto';
-import { Day, Entry, EntryUpdate, HistoryDay } from './models';
+import { DayDto, EntryDto, EntryUpdateDto, HistoryDayDto, TaskDto } from './api-dto';
+import { Day, Entry, EntryUpdate, HistoryDay, Task } from './models';
 
 export function toEntry(dto: EntryDto): Entry {
   return {
@@ -26,11 +26,16 @@ export function toEntryUpdateDto(changes: EntryUpdate): EntryUpdateDto {
   return dto;
 }
 
+export function toTask(dto: TaskDto): Task {
+  return { id: dto.id, title: dto.title };
+}
+
 export function toHistoryDay(dto: HistoryDayDto): HistoryDay {
   return {
     date: dto.date,
     totalMinutes: dto.total_minutes,
     completedCount: dto.completed_count,
     totalCount: dto.total_count,
-  }
+    entries: dto.entries.map(toEntry),
+  };
 }

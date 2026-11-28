@@ -23,7 +23,7 @@ def _to_entry_out(entry) -> EntryOut:
 
 
 @router.get("/{day}", response_model=DayOut)
-async def get_day(day: date, db: Session = Depends(get_db)) -> DayOut:
+def get_day(day: date, db: Session = Depends(get_db)) -> DayOut:
     """Get a day with its entries."""
     active_tasks = db.scalars(
         select(Task).where(Task.is_active).order_by(Task.id)

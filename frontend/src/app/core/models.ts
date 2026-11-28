@@ -17,9 +17,15 @@ export interface EntryUpdate {
   notes?: string;
 }
 
+export interface Task {
+  id: number;
+  title: string;
+}
+
 export interface HistoryDay {
   date: string;
   totalMinutes: number;
   completedCount: number;
   totalCount: number;
+  entries: Entry[];
 }

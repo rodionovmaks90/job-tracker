@@ -36,3 +36,4 @@ class HistoryDay(BaseModel):
     total_minutes: int
     completed_count: int
     total_count: int
+    entries: list[EntryOut]

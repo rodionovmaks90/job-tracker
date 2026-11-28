@@ -6,6 +6,7 @@ import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { BoardApiService } from '../../core/board-api.service';
 import { HistoryDay } from '../../core/models';
 import { formatMinutes } from '../../core/time';
+import { toIsoDate } from '../../core/date';
 
 type HistoryState =
   | { status: 'loading' }
@@ -33,9 +34,12 @@ export class HistoryPage {
       computed(() => ({ days: this.range(), reload: this.reloadCount() })),
     ).pipe(
       switchMap(({ days }) =>
-        this.api.getHistory(days).pipe(
+        this.api.getHistory(days, toIsoDate()).pipe(
           map((rows): HistoryState => ({ status: 'success', days: rows })),
-          catchError(() => of<HistoryState>({ status: 'error' })),
+          catchError((err) => {
+            console.error('History load failed', err);
+            return of<HistoryState>({ status: 'error' });
+          }),
           startWith(LOADING),
         ),
       ),
