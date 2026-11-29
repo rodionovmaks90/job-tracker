@@ -1,6 +1,8 @@
 from datetime import date
 
-from pydantic import BaseModel, Field, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from datetime import date
+from typing import Annotated
 
 
 class EntryOut(BaseModel):
@@ -29,6 +31,17 @@ class EntryUpdate(BaseModel):
         if v is not None and v % 30 != 0:
             raise ValueError("planned_minutes must be a multiple of 30")
         return v
+
+
+class TaskCreate(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class TaskOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
 
 
 class HistoryDay(BaseModel):

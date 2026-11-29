@@ -2,7 +2,8 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 from app import models  # noqa: F401  (registers tables on Base.metadata)
@@ -20,6 +21,20 @@ assert TEST_DATABASE_URL.rsplit("/", 1)[-1].endswith("_test"), (
     "TEST_DATABASE_URL must point at a database whose name ends with '_test'"
 )
 
+
+def _ensure_test_database(url: str) -> None:
+    target = make_url(url)
+    admin = create_engine(target.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        exists = conn.scalar(
+            text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": target.database}
+        )
+        if not exists:
+            conn.execute(text(f'CREATE DATABASE "{target.database}"'))
+    admin.dispose()
+
+
+_ensure_test_database(TEST_DATABASE_URL)
 engine = create_engine(TEST_DATABASE_URL)
 TestingSession = sessionmaker(bind=engine, autoflush=False)
 

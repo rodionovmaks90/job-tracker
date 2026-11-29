@@ -59,6 +59,10 @@ export class HistoryPage {
       ...d,
       percent: d.totalCount === 0 ? 0 : Math.round((d.completedCount / d.totalCount) * 100),
       timeLabel: formatMinutes(d.totalMinutes),
+      entries: d.entries.map((e) => ({
+        ...e,
+        timeLabel: formatMinutes(e.plannedMinutes),
+      }))
     })),
   );
 

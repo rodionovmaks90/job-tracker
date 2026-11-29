@@ -34,17 +34,44 @@
       <ul class="days">
         @for (d of rows(); track d.date) {
           <li class="day">
-            <div class="day-top">
-              <span class="day-date">{{ d.date | date: 'EEE, MMM d' }}</span>
-              <span class="day-stats">
-                {{ d.completedCount }} / {{ d.totalCount }} done · {{ d.timeLabel }}
-              </span>
-            </div>
-            <div class="bar" role="progressbar" [attr.aria-valuenow]="d.percent"
-                 aria-valuemin="0" aria-valuemax="100"
-                 [attr.aria-label]="'Completion for ' + d.date">
-              <div class="fill" [style.width.%]="d.percent"></div>
-            </div>
+            <details>
+              <summary>
+                <span class="day-top">
+                  <span class="day-date">{{ d.date | date: 'EEE, MMM d' }}</span>
+                  <span class="day-stats">
+                    {{ d.completedCount }} / {{ d.totalCount }} done · {{ d.timeLabel }}
+                  </span>
+                </span>
+                <span
+                  class="bar"
+                  role="progressbar"
+                  [attr.aria-valuenow]="d.percent"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'Completion for ' + d.date"
+                >
+                  <span class="fill" [style.width.%]="d.percent"></span>
+                </span>
+              </summary>
+
+              <ul class="tasks">
+                @for (e of d.entries; track e.taskId) {
+                  <li class="task" [class.done]="e.completed">
+                    <span class="mark" aria-hidden="true">{{ e.completed ? '✔' : '○' }}</span>
+                    <span class="visually-hidden">{{ e.completed ? 'Done:' : 'Not done:' }}</span>
+                    <span class="task-body">
+                      <span class="task-head">
+                        <span class="task-title">{{ e.title }}</span>
+                        <span class="task-time">{{ e.timeLabel }}</span>
+                      </span>
+                      @if (e.notes) {
+                        <span class="task-notes">{{ e.notes }}</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            </details>
           </li>
         }
       </ul>

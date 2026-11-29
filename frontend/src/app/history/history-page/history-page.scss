@@ -34,31 +34,12 @@
   margin-bottom: 10px;
 }
 
-.day-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
 .day-date {
   font-weight: 600;
 }
 
 .day-stats {
   color: #57606a;
-}
-
-.bar {
-  height: 8px;
-  background: #eaeef2;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  background: #2da44e;
 }
 
 .error {
@@ -74,4 +55,106 @@
 
 .status {
   color: #57606a;
+}
+
+summary {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #0969da;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.day-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.bar {
+  display: block;
+  height: 8px;
+  background: #eaeef2;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: #2da44e;
+}
+
+details[open] summary .day-date::before {
+  content: '▾ ';
+}
+
+details:not([open]) summary .day-date::before {
+  content: '▸ ';
+}
+
+.tasks {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid #eaeef2;
+}
+
+.task {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+
+  &.done .task-title {
+    color: #57606a;
+    text-decoration: line-through;
+  }
+}
+
+.mark {
+  width: 1.2em;
+  text-align: center;
+  color: #2da44e;
+}
+
+.task-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-time {
+  color: #57606a;
+  white-space: nowrap;
+}
+
+.task-notes {
+  color: #57606a;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

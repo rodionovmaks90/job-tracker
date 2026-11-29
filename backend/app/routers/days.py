@@ -50,7 +50,7 @@ def get_day(day: date, db: Session = Depends(get_db)) -> DayOut:
     entries = db.scalars(
         select(DailyEntry)
         .join(Task)
-        .where(DailyEntry.entry_date == day)
+        .where(DailyEntry.entry_date == day, Task.is_active)
         .options(selectinload(DailyEntry.task))
         .order_by(Task.id)
     ).all()
