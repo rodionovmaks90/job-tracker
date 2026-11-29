@@ -93,7 +93,7 @@ export class BoardStore {
         switchMap((date) =>
           this.api.getDay(date).pipe(
             catchError((err) => {
-              this.patch({ loading: false, error: err.message });
+              this.patch({ loading: false, error: 'Could not load the board.' });
               return EMPTY;
             }),
           ),
@@ -111,7 +111,7 @@ export class BoardStore {
           switchMap((save) =>
             this.api.updateEntry(save.date, save.taskId, { notes: save.notes }).pipe(
               catchError(() => {
-                this.patch({ error: 'Could not save your notes. '});
+                this.patch({ error: 'Could not save your notes.'});
                 return EMPTY;
               }),
             ),
