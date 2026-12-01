@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from datetime import date
 from typing import Annotated
 
+from app.models import DailyEntry
+
 
 class EntryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -13,6 +15,16 @@ class EntryOut(BaseModel):
     planned_minutes: int
     completed: bool
     notes: str
+
+    @classmethod
+    def from_entry(cls, entry: DailyEntry) -> "EntryOut":
+        return cls(
+            task_id=entry.task_id,
+            title=entry.task.title,
+            planned_minutes=entry.planned_minutes,
+            completed=entry.completed,
+            notes=entry.notes,
+        )
 
 
 class DayOut(BaseModel):
