@@ -1,26 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends
 
-from app.database import get_db
-from app.models import Task
+from app.dependencies import get_task_service
 from app.schemas import TaskCreate, TaskOut
+from app.services.tasks import TaskService
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
 
 @router.post("", response_model=TaskOut, status_code=201)
-def create_task(payload: TaskCreate, db: Session = Depends(get_db)) -> Task:
-    task = Task(title=payload.title)
-    db.add(task)
-    db.commit()
-    db.refresh(task)
-    return task
+def create_task(payload: TaskCreate, service: TaskService = Depends(get_task_service)) -> TaskOut:
+    return service.create(payload.title)
 
 
 @router.delete("/{task_id}", status_code=204)
-def delete_task(task_id: int, db: Session = Depends(get_db)) -> None:
-    task = db.get(Task, task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
-    task.is_active = False
-    db.commit()
+def delete_task(task_id: int, service: TaskService = Depends(get_task_service)) -> None:
+    service.deactivate(task_id)
